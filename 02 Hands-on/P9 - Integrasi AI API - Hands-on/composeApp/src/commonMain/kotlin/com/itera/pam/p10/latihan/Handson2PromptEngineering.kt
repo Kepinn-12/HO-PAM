@@ -22,11 +22,13 @@ import kotlinx.coroutines.launch
 
 fun buildPrompt(userInput: String): String {
     // TODO 1: Buat systemInstruction, misalnya:
-    //   "Kamu adalah asisten yang menjawab singkat, maksimal 2 kalimat, dalam Bahasa Indonesia."
+    val systemInstruction = """
+        Kamu adalah asisten yang menjawab singkat, maksimal 2 kalimat, dalam Bahasa Indonesia.
+    """
+
     // TODO 2: Gabungkan systemInstruction + userInput jadi satu prompt lengkap
     //         (mis. dipisah baris kosong), lalu return hasilnya.
-
-    return userInput // TODO: masih mengembalikan input mentah, belum ada instruksi sistem
+    return "\$systemInstruction\n\nPertanyaan: \$userInput"
 }
 
 private val mockRepository = MockAiRepository()

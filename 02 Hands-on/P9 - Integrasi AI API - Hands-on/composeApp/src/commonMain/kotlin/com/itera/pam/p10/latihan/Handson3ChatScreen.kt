@@ -19,22 +19,91 @@ data class ChatMessage(val isUser: Boolean, val text: String)
 
 @Composable
 fun Handson3Screen() {
-    // TODO 1: Buat state `messages`: remember { mutableStateOf(listOf<ChatMessage>()) }
+    // TODO 1: Buat state `messages`:
+    var messages by remember { mutableStateOf(listOf<ChatMessage>()) }
+
     // TODO 2: Buat state `input` (String, awalnya "") dan `isLoading` (Boolean, awalnya false)
+    var input by remember { mutableStateOf("") }
+    var isLoading by remember { mutableStateOf(false) }
+
     // TODO 3: Buat Column berisi:
     //   - LazyColumn yang menampilkan semua `messages` (beda alignment untuk isUser=true/false)
     //   - CircularProgressIndicator jika isLoading == true
     //   - Row berisi OutlinedTextField(input) + Button("Kirim")
-    // TODO 4: Saat "Kirim" diklik:
-    //   - tambahkan ChatMessage(isUser = true, text = input) ke `messages`
-    //   - kosongkan `input`, set isLoading = true
-    //   - di dalam rememberCoroutineScope().launch { ... }, panggil
-    //     MockAiRepository().ask(pertanyaan), lalu tambahkan hasilnya sebagai
-    //     ChatMessage(isUser = false, text = hasil) ke `messages`
-    //   - set isLoading = false setelah selesai
 
-    Text(
-        "Belum diimplementasikan — lengkapi TODO 1-4 di atas",
-        modifier = Modifier.padding(16.dp)
-    )
+    Column(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
+        Text("Hands-on 3: AI-Powered Chat UI")
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        LazyColumn(
+            modifier = Modifier.fillMaxWidth().heightIn(min = 200.dp, max = 400.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            items(messages) { message ->
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = if (message.isUser) Arrangement.End else Arrangement.Start
+                ) {
+                    Card(
+                        colors = CardDefaults.cardColors(
+                            containerColor = if (message.isUser) {
+                                MaterialTheme.colorScheme.primaryContainer
+                            } else {
+                                MaterialTheme.colorScheme.secondaryContainer
+                            }
+                        )
+                    ) {
+                        Text(
+                            text = if (message.isUser) "Anda: ${message.text}" else "AI: ${message.text}",
+                            modifier = Modifier.padding(12.dp)
+                        )
+                    }
+                }
+            }
+        }
+
+        if (isLoading) {
+            Spacer(modifier = Modifier.height(8.dp))
+            CircularProgressIndicator(modifier = Modifier.align(Alignment.CenterHorizontally))
+        }
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            OutlinedTextField(
+                value = input,
+                onValueChange = { input = it },
+                label = { Text("Tulis pesan...") },
+                modifier = Modifier.weight(1f),
+                singleLine = true
+            )
+    // TODO 4: Saat "Kirim" diklik:
+            Button(
+                enabled = !isLoading && input.isNotBlank(),
+                onClick = {
+                    val pertanyaan = input.trim()
+                    if (pertanyaan.isNotEmpty()) {
+                        messages = messages + ChatMessage(isUser = true, text = pertanyaan)
+                        input = ""
+                        isLoading = true
+
+                        scope.launch {
+                            val reply = repository.ask(pertanyaan).getOrElse {
+                                "Error: ${it.message}"
+                            }
+                            messages = messages + ChatMessage(isUser = false, text = reply)
+                            isLoading = false
+                        }
+                    }
+                }
+            ) {
+                Text("Kirim")
+            }
+        }
+    }
 }
