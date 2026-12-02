@@ -44,7 +44,7 @@ fun App(database: AppDatabase) {
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(16.dp)
-                    .verticalScroll(rememberScrollState())
+//                    .verticalScroll(rememberScrollState())
                     .safeDrawingPadding()
             ) {
                 if (screen != Screen.Menu) {
