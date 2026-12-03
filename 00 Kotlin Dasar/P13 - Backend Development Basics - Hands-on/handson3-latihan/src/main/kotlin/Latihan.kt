@@ -18,6 +18,9 @@ fun main() {
         if (exchange.requestMethod != "POST") {
             // TODO 1: Kirim status 405 Method Not Allowed (body kosong,
             // pakai sendResponseHeaders(405, -1) lalu return)
+            exchange.sendResponseHeaders(405, -1)
+            exchange.close()
+            return@createContext
         }
 
         // TODO 2: Ganti baris di bawah ini dengan kode yang membaca seluruh isi
@@ -26,6 +29,9 @@ fun main() {
 
         // TODO 3: Kirim balik requestBytes sebagai response body,
         // dengan status 200
+        exchange.sendResponseHeaders(200, requestBytes.size.toLong())
+        exchange.responseBody.use { os ->
+            os.write(requestBytes)
     }
 
     server.createContext("/") { exchange ->
@@ -33,6 +39,10 @@ fun main() {
         // context lain (mis. "/foo", "/bar"). Kirim status 404 Not Found
         // dengan body teks "Not Found: <path>" (ambil path dari
         // exchange.requestURI.path)
+        exchange.sendResponseHeaders(404, -1)
+        exchange.responseBody.use { os ->
+            os.write("Not Found: ${exchange.requestURI.path}".toByteArray())
+        }
     }
 
     server.start()
